@@ -30,9 +30,14 @@ what is visible at this map's zoom range — drop it further only if the clipped
 edges start to matter. mapshaper reports 7 self-intersections it cannot repair;
 two cells end up technically invalid, which MapLibre draws without complaint.
 
-Regenerate whenever the umrb-ace grid changes. The page keys cells by the
-`Cell` property (`H-8` style, unpadded), which is also the registry's
-`ace_grid` format.
+Regenerate whenever the umrb-ace grid changes. Cells swapped after the 2021
+grid was drawn are listed under "Manual grid revisions" in umrb-ace's
+`umrb-grid.R`: J-13 out and E-9 in (2026-10-21), and B-11 out and B-12 in
+(2026-12-09, when the Corps approved siting `acelauri` in B-12). Add a swap
+there, re-run that section, then re-run the recipe above.
+
+The page keys cells by the `Cell` property (`H-8` style, unpadded), which is
+also the registry's `ace_grid` format.
 
 Earlier versions were cut from `https://data.climate.umt.edu/mesonet/fgb/mt_grids.fgb`
 (last modified 2023-09-22). That file is out of date: it has a `J-13` the
@@ -56,7 +61,7 @@ cell's ID is recomputed from its lattice position:
   consideration (see "Removing a cell" below).
 
 The result is 294 cells: the 205 UMRB cells, the 55 west of A, and 34
-in-lattice cells outside the UMRB build (A-3, J-13, …). The 205 UMRB IDs are
+in-lattice cells outside the UMRB build (A-3, B-11, J-13, …). The 205 UMRB IDs are
 the same as in `mt_grids_simple.geojson`, but here they are full squares rather
 than basin-clipped ones. Run from a directory beside both repos:
 
