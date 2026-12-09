@@ -36,6 +36,11 @@ grid was drawn are listed under "Manual grid revisions" in umrb-ace's
 (2026-12-09, when the Corps approved siting `acelauri` in B-12). Add a swap
 there, re-run that section, then re-run the recipe above.
 
+A swapped-out cell is not "removed" in this repo's sense. umrb-ace lower-cases
+it (`j-13`, `b-11`) and the public grid drops it, but the statewide grid below
+keeps it upper case, so the internal view draws it as an available cell outside
+the UMRB build. That is intended: leave J-13 and B-11 as they are.
+
 The page keys cells by the `Cell` property (`H-8` style, unpadded), which is
 also the registry's `ace_grid` format.
 
@@ -91,7 +96,8 @@ open a removed cell. Regenerate when umrb-ace's statewide grid changes.
 
 ### Removing a cell
 
-No cell is removed today. To remove one from consideration, edit its feature
+No cell is removed today (J-13 and B-11, swapped out of the UMRB build, are
+deliberately left available; see above). To remove one from consideration, edit its feature
 in `mt_grids_full_simple.geojson`: lower-case its `Cell` and add a `Reason`.
 
 ```json
