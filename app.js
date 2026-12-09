@@ -58,50 +58,22 @@
   const BASEMAP_BG   = { dark: '#0e1116', light: '#fbfaf8' };
 
   // Cells filled by a station that NDAWN (the North Dakota Agricultural
-  // Weather Network, NDSU) installed and maintains, not the Mesonet. They carry
-  // no row in the station registry, so the stations are listed here, read from
-  // each one's NDAWN page (station-info.html?station=<ndawnId>: location,
-  // elevation, period of record) on 2026-11-18. Each is the only NDAWN station
-  // in its cell, and stays in it if moved 0.02° any way. A cell a registry
-  // station also claims stays the registry's.
-  //
-  // NDAWN has no public API, sends no CORS headers and forbids framing, so the
-  // page links out to its two public pages per station and reads nothing.
-  // Elevation is in meters, as the registry's is.
-  const NDAWN_BASE = 'https://ndawn.ndsu.nodak.edu';
-  const NDAWN_STATIONS = [
-    { ndawnId: 101, slug: 'dooley',   name: 'Dooley',   cell: 'S-2', latitude: 48.83369, longitude: -104.38458, elevation: 783, since: '2017-04-13' },
-    { ndawnId: 100, slug: 'redstone', name: 'Redstone', cell: 'R-2', latitude: 48.82451, longitude: -104.84179, elevation: 731, since: '2017-04-12' },
-    { ndawnId: 99,  slug: 'dagmar',   name: 'Dagmar',   cell: 'S-3', latitude: 48.55549, longitude: -104.34760, elevation: 642, since: '2017-04-12' },
-    { ndawnId: 90,  slug: 'froid',    name: 'Froid',    cell: 'S-4', latitude: 48.25794, longitude: -104.49668, elevation: 656, since: '2015-09-17' },
-  ].map((n) => ({
-    // Shaped like a registry row so the dot, search, tooltip and ?station=
-    // paths take it unchanged. The 'ndawn-' prefix keeps the IDs apart from
-    // registry slugs.
-    station: `ndawn-${n.slug}`,
-    name: n.name,
-    status: 'active',
-    ace_grid: n.cell,
-    latitude: n.latitude,
-    longitude: n.longitude,
-    elevation: n.elevation,
-    date_installed: n.since,
-    ndawn: {
-      id: n.ndawnId,
-      stationUrl: `${NDAWN_BASE}/station-info.html?station=${n.ndawnId}`,
-      currentUrl: `${NDAWN_BASE}/current/${n.slug}.html`,
-    },
-  }));
+  // Weather Network, NDSU) installed and maintains, not the Mesonet. They have
+  // no row in the station registry; the kit lists them (MCO.partnerStations,
+  // kit 1.5.0) as registry-shaped rows with a `partner` block, so the dot,
+  // search, tooltip and ?station= paths take them unchanged. Each is the only
+  // NDAWN station in its cell, and stays in it if moved 0.02° any way. A cell
+  // a registry station also claims stays the registry's. NDAWN has no API, so
+  // the page links out to its pages and reads nothing.
+  const NDAWN_STATIONS = MCO.partnerStations();
 
   // A station's name as the page shows it: an NDAWN station says so, since
   // its dot looks like every other (the family's dots carry no network).
-  function displayName(s) {
-    return s.ndawn ? `${s.name} (NDAWN)` : (s.name || s.station);
-  }
+  function displayName(s) { return MCO.stationName(s); }
   // The line under a station's name: its ID and cell. An NDAWN station's ID
   // is NDAWN's own number, not the page's internal 'ndawn-…' key.
   function stationSub(s, cell) {
-    const id = s.ndawn ? `NDAWN station ${s.ndawn.id}` : s.station;
+    const id = s.partner ? `${s.partner.network} station ${s.partner.id}` : s.station;
     return cell ? `${id} · cell ${cell}` : `${id} · no cell assigned`;
   }
 
@@ -863,7 +835,7 @@
         // as operational: a station on the ground, just not one of ours.
         cat: removed ? 'removed' : categoryFor(s && s.status, activeView),
         reason: removed ? String(f.properties.Reason || '').trim() : '',
-        ndawn: !!(s && s.ndawn),
+        ndawn: MCO.isPartnerStation(s),
         center: featureCenter(f),
       });
     }
@@ -1150,8 +1122,8 @@
         return {
           id: s.station,
           label: displayName(s),
-          keywords: [cell, s.ndawn && 'NDAWN'].filter(Boolean),
-          meta: `${s.ndawn ? 'NDAWN' : s.station} · ${cell || 'no cell'}`,
+          keywords: [cell, s.partner && s.partner.network].filter(Boolean),
+          meta: `${s.partner ? s.partner.network : s.station} · ${cell || 'no cell'}`,
         };
       });
     if (searchBox) searchBox.refresh();
@@ -1318,22 +1290,16 @@
   // An NDAWN station's detail says who runs it and links out to NDAWN's own
   // pages in place of the Mesonet dashboard, which has no data for it.
   function ndawnNotes(s) {
-    if (!s.ndawn) return [];
+    if (!MCO.isPartnerStation(s)) return [];
     const a = document.createElement('a');
-    a.href = NDAWN_BASE + '/';
+    a.href = s.partner.homeUrl;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.textContent = 'NDAWN';
     return [note('pop-note', 'Installed and maintained by ', a, ' (North Dakota State University), not the Mesonet.')];
   }
   function stationActions(s, live) {
-    if (s.ndawn) {
-      return [
-        { label: 'Current conditions', href: s.ndawn.currentUrl },
-        { label: 'NDAWN station page', href: s.ndawn.stationUrl },
-      ];
-    }
-    return live ? dashAction(s) : [];
+    return MCO.partnerLinks(s) || (live ? dashAction(s) : []);
   }
 
   // Shared facts for the cell detail above and the station detail below.
@@ -1347,7 +1313,7 @@
       facts.push(['Elevation', `${Math.round(Number(s.elevation) * 3.281).toLocaleString()} ft`]);
     }
     // NDAWN publishes a period of record, not an install date.
-    if (live && s.date_installed) facts.push([s.ndawn ? 'Records since' : 'Installed', fmtDate(s.date_installed)]);
+    if (live && s.date_installed) facts.push([s.partner ? 'Records since' : 'Installed', fmtDate(s.date_installed)]);
     if (s.nwsli_id) facts.push(['NWSLI', s.nwsli_id]);
     return facts;
   }
