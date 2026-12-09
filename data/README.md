@@ -107,8 +107,8 @@ uses `mt_grids_simple.geojson`, so it never shows a removal.
 ### Cells outside the 2026-11-18 siting draft
 
 For reference, not removed: 22 cells have no site in the 2026-11-18 siting
-draft (`Mesonet_Western_MT_202261118.kmz`, layer "Mesonet Development Spec
-261118": 116 circles of 4 km radius, not committed) and no station in the
+draft (`Mesonet_Western_MT_202261118.kmz` in this folder, layer "Mesonet
+Development Spec 261118": 116 circles of 4 km radius) and no station in the
 registry or NDAWN list. A circle counts for the cell its centre falls in. All
 22 lie outside the UMRB build:
 
