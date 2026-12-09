@@ -32,8 +32,8 @@
   // The public view draws the 205 UMRB cells, clipped to the basin. The
   // internal view draws the same lattice over all of Montana: 294 full squares
   // clipped to the state line, including the cells outside the UMRB build
-  // (W-A-1 … W-F-3 west of column A, and in-lattice cells such as A-3 and
-  // J-13). See data/README.md. Picked once at boot, as activeView is.
+  // (W-A-1 … W-F-3 west of column A, and in-lattice cells such as A-3, B-11
+  // and J-13). See data/README.md. Picked once at boot, as activeView is.
   const GRIDS_URL_BY_VIEW = {
     public:   'data/mt_grids_simple.geojson',
     internal: 'data/mt_grids_full_simple.geojson',
