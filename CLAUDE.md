@@ -25,7 +25,7 @@ Storage keys migrates the older `mco-umrb-*` and `mco-status-*` ones).
 ## Data
 
 One absolute API URL under `API_BASE` at the top of `app.js`, derived from
-`MESONET_ORIGIN` (`https://mesonet2.climate.umt.edu`; the dashboard links and
+`MESONET_ORIGIN` (`https://mesonet.climate.umt.edu`; the dashboard links and
 the help's API docs link derive from it too): `/stations/status/live?type=json`,
 a live read of the AirTable "Station Status" view served by the mesonet-db-rds
 API (`api/app/app/registry.py` there; 120 s cache, falls back to the synced

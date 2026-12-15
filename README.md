@@ -38,8 +38,8 @@ Lists take spaces, `+` or commas. A parameter at its default is left out of the 
 
 ## Data
 
-- Station status: `GET https://mesonet2.climate.umt.edu/api/v2/stations/status/live?type=json`, read on every load. It is a live read of the AirTable "Station Status" view.
-- Dashboard links: `https://mesonet2.climate.umt.edu/dash/?s=<station id>`.
+- Station status: `GET https://mesonet.climate.umt.edu/api/v2/stations/status/live?type=json`, read on every load. It is a live read of the AirTable "Station Status" view.
+- Dashboard links: `https://mesonet.climate.umt.edu/dash/?s=<station id>`.
 - Cutover: change `MESONET_ORIGIN` in `app.js` and the CSP `connect-src` in `index.html`.
 - Overlays: FlatGeobuf files under `https://data.climate.umt.edu/mesonet/fgb/`, loaded when turned on.
 - Grid cells and the Montana outline: vendored in `data/`. `data/README.md` has the regeneration recipe.
