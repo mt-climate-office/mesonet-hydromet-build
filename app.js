@@ -340,6 +340,7 @@
   MCO.initInfoModal({
     dialog: infoModal, trigger: btnInfo,
     intro: { key: KEY.intro, skip: _isDeepLink },
+    affiliation: true,   // the UM mark and statement close the help (HOUSE-STYLE §1)
   });
 
   // ── State ────────────────────────────────────────────────────────────────
